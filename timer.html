@@ -886,19 +886,20 @@ function toggleDeath(p, m) {
 
     const member = parties[p].members[m];
 
-    prepareAudio();
+    const clickedAt = Date.now() + (window.htClockOffset || 0);
     member.dead = !member.dead;
-    member.deathEnd = member.dead ? (Date.now()+(window.htClockOffset||0)) + 900000 : 0;
+    member.deathEnd = member.dead ? clickedAt + 900000 : 0;
     member.warn2 = false;
     member.warn1 = false;
 
     renderParties();
+    prepareAudio();
 
 }
 
 function deathLabel(member) {
     const remain = Math.ceil((member.deathEnd - (Date.now()+(window.htClockOffset||0))) / 1000);
-    return remain > 0 ? formatTime(remain) : "시간 초과";
+    return remain > 0 ? formatTime(Math.max(0, remain - 1)) : "시간 초과";
 }
 
 function guestAlarm(minutes) { playVoice(`손님 살리기 ${minutes}분 전`, guestVolume(minutes)); }
@@ -1137,7 +1138,7 @@ function updateResurrection() {
 
             const label = member.job === "닼나" ? "하이퍼 바디" : ["배메", "배틀메이지"].includes(member.job) ? "쉘터" : member.job === "바이퍼" ? "타임리프" : "리저렉션";
             const labelEl = button.querySelector(".skill-label");
-            if (labelEl) labelEl.textContent = remain > 0 ? label + " " + formatTime(remain) : label;
+            if (labelEl) labelEl.textContent = remain > 0 ? label + " " + formatTime(Math.max(0, Math.ceil(remain) - 1)) : label;
 
         });
 
@@ -1502,10 +1503,8 @@ function toggleTimer(id) {
     }
 
     updateTimer(id);
-    // Paint the local countdown before network and audio work.
-    requestAnimationFrame(() => {
-        setTimeout(() => { saveData(); prepareAudio(); }, 0);
-    });
+    saveData();
+    prepareAudio();
 
 }
 
@@ -1602,7 +1601,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSound();});
 function updateTimer(id) {
 
     const timer = timers[id];
-    const displayRemain = timer.running ? Math.max(0, Math.min(timer.duration - 1, Math.floor((timer.end - (Date.now() + (window.htClockOffset || 0))) / 1000))) : timer.remain;
+    const displayRemain = timer.running ? Math.max(0, Math.min(timer.duration - 1, Math.ceil((timer.end - (Date.now() + (window.htClockOffset || 0))) / 1000) - 1)) : timer.remain;
 
     const time =
         document.getElementById("time-" + id);
@@ -1695,7 +1694,7 @@ renderParties();
 renderTimers();
 
 setInterval(tickBossTimers, 50);
-setInterval(() => { updateResurrection(); updateDeaths(); }, 200);
+setInterval(() => { updateResurrection(); updateDeaths(); }, 50);
 
 </script>
 
