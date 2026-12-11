@@ -1599,6 +1599,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSound();});
 function updateTimer(id) {
 
     const timer = timers[id];
+    const displayRemain = timer.running ? Math.max(0, Math.ceil((timer.end - (Date.now() + (window.htClockOffset || 0))) / 1000) - 1) : timer.remain;
 
     const time =
         document.getElementById("time-" + id);
@@ -1607,11 +1608,11 @@ function updateTimer(id) {
         document.getElementById("start-" + id);
 
     if(timer.activeDuration){
- const active = Math.max(0,timer.remain-(timer.duration-timer.activeDuration));
+ const active = Math.max(0,displayRemain-(timer.duration-timer.activeDuration));
  document.getElementById('active-'+id).textContent=formatTime(active);
- document.getElementById('cool-'+id).textContent=formatTime(timer.remain);
+ document.getElementById('cool-'+id).textContent=formatTime(displayRemain);
  document.getElementById('active-'+id).style.color=timer.running&&active>0?'#ff7777':'';
- }else time.textContent = formatTime(timer.remain);
+ }else time.textContent = formatTime(displayRemain);
 
     time.classList.toggle(
         "warning",
