@@ -1,0 +1,196 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "presence": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.val() === true"
+      }
+    },
+    "horntailRooms": {
+      "$room": {
+        ".read": "auth != null && $room.matches(/^public-([1-9]|1[0-9]|20)$/)",
+        ".write": "auth != null && $room.matches(/^public-([1-9]|1[0-9]|20)$/) && (((!data.exists() && (newData.child('owner').val() === auth.uid && newData.child('session').isString() && newData.child('lastSeen').isNumber() && newData.child('lastSeen').val() <= now + 5000 && newData.child('lastSeen').val() >= now - 5000 && newData.child('lostAt').val() === 0 && !newData.child('state').exists() && !newData.child('deputies').exists() && !newData.child('viewers').exists())) || (data.exists() && (data.child('lostAt').val() > 0 && now >= data.child('lostAt').val() + 180000 || data.child('lostAt').val() === 0 && now >= data.child('lastSeen').val() + 180000) && (!newData.exists() || (newData.child('owner').val() === auth.uid && newData.child('session').isString() && newData.child('lastSeen').isNumber() && newData.child('lastSeen').val() <= now + 5000 && newData.child('lastSeen').val() >= now - 5000 && newData.child('lostAt').val() === 0 && !newData.child('state').exists() && !newData.child('deputies').exists() && !newData.child('viewers').exists() && newData.child('session').val() !== data.child('session').val())))) || (data.exists() && data.child('owner').val() === auth.uid && data.child('lostAt').val() === 0 && now < data.child('lastSeen').val() + 180000 && ((!newData.exists() && data.child('endedAt').isNumber()) || (newData.exists() && !data.child('endedAt').exists() && newData.child('endedAt').isNumber() && newData.child('endedAt').val() >= now - 5000 && newData.child('endedAt').val() <= now + 5000 && newData.child('owner').val() === data.child('owner').val() && newData.child('session').val() === data.child('session').val() && newData.child('startedAt').val() === data.child('startedAt').val() && newData.child('lastSeen').val() === data.child('lastSeen').val() && newData.child('lostAt').val() === data.child('lostAt').val() && newData.child('state').exists()))))",
+        "owner": {
+          ".validate": "newData.isString()"
+        },
+        "session": {
+          ".validate": "newData.isString()"
+        },
+        "lastSeen": {
+          ".write": "auth != null && data.parent().child('owner').val() === auth.uid",
+          ".validate": "newData.isNumber() && newData.val() >= now - 5000 && newData.val() <= now + 5000"
+        },
+        "lostAt": {
+          ".write": "auth != null && data.parent().child('owner').val() === auth.uid",
+          ".validate": "newData.val() === 0 || (newData.isNumber() && newData.val() >= now - 5000 && newData.val() <= now + 5000)"
+        },
+        "state": {
+          ".write": "auth != null && (data.parent().child('lostAt').val() === 0 && now < data.parent().child('lastSeen').val() + 180000) && (data.parent().child('owner').val() === auth.uid || (data.parent().child('viewers').child(auth.uid).child('session').val() === data.parent().child('session').val() && (data.parent().child('deputies/a').val() === auth.uid || data.parent().child('deputies/b').val() === auth.uid))) && !data.parent().child('endedAt').exists()",
+          ".validate": "newData.hasChildren(['parties','order','timers']) && newData.child('parties').isString() && newData.child('order').isString() && newData.child('timers').isString()"
+        },
+        "$other": {
+          ".validate": false
+        },
+        "viewers": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && data.parent().parent().exists()",
+            ".validate": "newData.hasChildren(['session','nickname']) && newData.child('session').val() === data.parent().parent().child('session').val() && newData.child('nickname').isString() && newData.child('nickname').val().length > 0 && newData.child('nickname').val().length <= 20",
+            "$other": {
+              ".validate": false
+            },
+            "session": {
+              ".validate": "newData.isString()"
+            },
+            "nickname": {
+              ".validate": "newData.isString()"
+            }
+          }
+        },
+        "deputies": {
+          ".write": "auth != null && data.parent().child('owner').val() === auth.uid && (data.parent().child('lostAt').val() === 0 && now < data.parent().child('lastSeen').val() + 180000)",
+          ".validate": "!newData.child('a').exists() || !newData.child('b').exists() || newData.child('a').val() !== newData.child('b').val()",
+          "a": {
+            ".validate": "newData.isString() && newData.val() !== data.parent().parent().child('owner').val() && data.parent().parent().child('viewers').child(newData.val()).child('session').val() === data.parent().parent().child('session').val()"
+          },
+          "b": {
+            ".validate": "newData.isString() && newData.val() !== data.parent().parent().child('owner').val() && data.parent().parent().child('viewers').child(newData.val()).child('session').val() === data.parent().parent().child('session').val()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "startedAt": {
+          ".validate": "newData.isNumber() && ((data.exists() && newData.val() === data.val()) || (newData.val() >= now - 5000 && newData.val() <= now + 5000))"
+        },
+        "endedAt": {
+          ".validate": "newData.isNumber() && ((!data.exists() && newData.val() >= now - 5000 && newData.val() <= now + 5000) || (data.exists() && newData.val() === data.val()))"
+        }
+      }
+    },
+    "chaosZakumRooms": {
+      "$room": {
+        ".read": "auth != null && $room.matches(/^public-([1-9]|1[0-9]|20)$/)",
+        ".write": "auth != null && $room.matches(/^public-([1-9]|1[0-9]|20)$/) && (((!data.exists() && (newData.child('owner').val() === auth.uid && newData.child('session').isString() && newData.child('lastSeen').isNumber() && newData.child('lastSeen').val() <= now + 5000 && newData.child('lastSeen').val() >= now - 5000 && newData.child('lostAt').val() === 0 && !newData.child('state').exists() && !newData.child('deputies').exists() && !newData.child('viewers').exists())) || (data.exists() && (data.child('lostAt').val() > 0 && now >= data.child('lostAt').val() + 180000 || data.child('lostAt').val() === 0 && now >= data.child('lastSeen').val() + 180000) && (!newData.exists() || (newData.child('owner').val() === auth.uid && newData.child('session').isString() && newData.child('lastSeen').isNumber() && newData.child('lastSeen').val() <= now + 5000 && newData.child('lastSeen').val() >= now - 5000 && newData.child('lostAt').val() === 0 && !newData.child('state').exists() && !newData.child('deputies').exists() && !newData.child('viewers').exists() && newData.child('session').val() !== data.child('session').val())))) || (data.exists() && data.child('owner').val() === auth.uid && data.child('lostAt').val() === 0 && now < data.child('lastSeen').val() + 180000 && ((!newData.exists() && data.child('endedAt').isNumber()) || (newData.exists() && !data.child('endedAt').exists() && newData.child('endedAt').isNumber() && newData.child('endedAt').val() >= now - 5000 && newData.child('endedAt').val() <= now + 5000 && newData.child('owner').val() === data.child('owner').val() && newData.child('session').val() === data.child('session').val() && newData.child('startedAt').val() === data.child('startedAt').val() && newData.child('lastSeen').val() === data.child('lastSeen').val() && newData.child('lostAt').val() === data.child('lostAt').val() && newData.child('state').exists()))))",
+        "owner": {
+          ".validate": "newData.isString()"
+        },
+        "session": {
+          ".validate": "newData.isString()"
+        },
+        "lastSeen": {
+          ".write": "auth != null && data.parent().child('owner').val() === auth.uid",
+          ".validate": "newData.isNumber() && newData.val() >= now - 5000 && newData.val() <= now + 5000"
+        },
+        "lostAt": {
+          ".write": "auth != null && data.parent().child('owner').val() === auth.uid",
+          ".validate": "newData.val() === 0 || (newData.isNumber() && newData.val() >= now - 5000 && newData.val() <= now + 5000)"
+        },
+        "state": {
+          ".write": "auth != null && (data.parent().child('lostAt').val() === 0 && now < data.parent().child('lastSeen').val() + 180000) && (data.parent().child('owner').val() === auth.uid || (data.parent().child('viewers').child(auth.uid).child('session').val() === data.parent().child('session').val() && (data.parent().child('deputies/a').val() === auth.uid || data.parent().child('deputies/b').val() === auth.uid))) && !data.parent().child('endedAt').exists()",
+          ".validate": "newData.hasChildren(['parties','order','timers']) && newData.child('parties').isString() && newData.child('order').isString() && newData.child('timers').isString()"
+        },
+        "$other": {
+          ".validate": false
+        },
+        "viewers": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && data.parent().parent().exists()",
+            ".validate": "newData.hasChildren(['session','nickname']) && newData.child('session').val() === data.parent().parent().child('session').val() && newData.child('nickname').isString() && newData.child('nickname').val().length > 0 && newData.child('nickname').val().length <= 20",
+            "$other": {
+              ".validate": false
+            },
+            "session": {
+              ".validate": "newData.isString()"
+            },
+            "nickname": {
+              ".validate": "newData.isString()"
+            }
+          }
+        },
+        "deputies": {
+          ".write": "auth != null && data.parent().child('owner').val() === auth.uid && (data.parent().child('lostAt').val() === 0 && now < data.parent().child('lastSeen').val() + 180000)",
+          ".validate": "!newData.child('a').exists() || !newData.child('b').exists() || newData.child('a').val() !== newData.child('b').val()",
+          "a": {
+            ".validate": "newData.isString() && newData.val() !== data.parent().parent().child('owner').val() && data.parent().parent().child('viewers').child(newData.val()).child('session').val() === data.parent().parent().child('session').val()"
+          },
+          "b": {
+            ".validate": "newData.isString() && newData.val() !== data.parent().parent().child('owner').val() && data.parent().parent().child('viewers').child(newData.val()).child('session').val() === data.parent().parent().child('session').val()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "startedAt": {
+          ".validate": "newData.isNumber() && ((data.exists() && newData.val() === data.val()) || (newData.val() >= now - 5000 && newData.val() <= now + 5000))"
+        },
+        "endedAt": {
+          ".validate": "newData.isNumber() && ((!data.exists() && newData.val() >= now - 5000 && newData.val() <= now + 5000) || (data.exists() && newData.val() === data.val()))"
+        }
+      }
+    },
+    "pinkbeanRooms": {
+      "$room": {
+        ".read": "auth != null && $room.matches(/^public-([1-9]|1[0-9]|20)$/)",
+        ".write": "auth != null && $room.matches(/^public-([1-9]|1[0-9]|20)$/) && (((!data.exists() && (newData.child('owner').val() === auth.uid && newData.child('session').isString() && newData.child('lastSeen').isNumber() && newData.child('lastSeen').val() <= now + 5000 && newData.child('lastSeen').val() >= now - 5000 && newData.child('lostAt').val() === 0 && !newData.child('state').exists() && !newData.child('deputies').exists() && !newData.child('viewers').exists())) || (data.exists() && (data.child('lostAt').val() > 0 && now >= data.child('lostAt').val() + 180000 || data.child('lostAt').val() === 0 && now >= data.child('lastSeen').val() + 180000) && (!newData.exists() || (newData.child('owner').val() === auth.uid && newData.child('session').isString() && newData.child('lastSeen').isNumber() && newData.child('lastSeen').val() <= now + 5000 && newData.child('lastSeen').val() >= now - 5000 && newData.child('lostAt').val() === 0 && !newData.child('state').exists() && !newData.child('deputies').exists() && !newData.child('viewers').exists() && newData.child('session').val() !== data.child('session').val())))) || (data.exists() && data.child('owner').val() === auth.uid && data.child('lostAt').val() === 0 && now < data.child('lastSeen').val() + 180000 && ((!newData.exists() && data.child('endedAt').isNumber()) || (newData.exists() && !data.child('endedAt').exists() && newData.child('endedAt').isNumber() && newData.child('endedAt').val() >= now - 5000 && newData.child('endedAt').val() <= now + 5000 && newData.child('owner').val() === data.child('owner').val() && newData.child('session').val() === data.child('session').val() && newData.child('startedAt').val() === data.child('startedAt').val() && newData.child('lastSeen').val() === data.child('lastSeen').val() && newData.child('lostAt').val() === data.child('lostAt').val() && newData.child('state').exists()))))",
+        "owner": {
+          ".validate": "newData.isString()"
+        },
+        "session": {
+          ".validate": "newData.isString()"
+        },
+        "lastSeen": {
+          ".write": "auth != null && data.parent().child('owner').val() === auth.uid",
+          ".validate": "newData.isNumber() && newData.val() >= now - 5000 && newData.val() <= now + 5000"
+        },
+        "lostAt": {
+          ".write": "auth != null && data.parent().child('owner').val() === auth.uid",
+          ".validate": "newData.val() === 0 || (newData.isNumber() && newData.val() >= now - 5000 && newData.val() <= now + 5000)"
+        },
+        "state": {
+          ".write": "auth != null && (data.parent().child('lostAt').val() === 0 && now < data.parent().child('lastSeen').val() + 180000) && (data.parent().child('owner').val() === auth.uid || (data.parent().child('viewers').child(auth.uid).child('session').val() === data.parent().child('session').val() && (data.parent().child('deputies/a').val() === auth.uid || data.parent().child('deputies/b').val() === auth.uid))) && !data.parent().child('endedAt').exists()",
+          ".validate": "newData.hasChildren(['parties','order','timers']) && newData.child('parties').isString() && newData.child('order').isString() && newData.child('timers').isString()"
+        },
+        "$other": {
+          ".validate": false
+        },
+        "viewers": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && data.parent().parent().exists()",
+            ".validate": "newData.hasChildren(['session','nickname']) && newData.child('session').val() === data.parent().parent().child('session').val() && newData.child('nickname').isString() && newData.child('nickname').val().length > 0 && newData.child('nickname').val().length <= 20",
+            "$other": {
+              ".validate": false
+            },
+            "session": {
+              ".validate": "newData.isString()"
+            },
+            "nickname": {
+              ".validate": "newData.isString()"
+            }
+          }
+        },
+        "deputies": {
+          ".write": "auth != null && data.parent().child('owner').val() === auth.uid && (data.parent().child('lostAt').val() === 0 && now < data.parent().child('lastSeen').val() + 180000)",
+          ".validate": "!newData.child('a').exists() || !newData.child('b').exists() || newData.child('a').val() !== newData.child('b').val()",
+          "a": {
+            ".validate": "newData.isString() && newData.val() !== data.parent().parent().child('owner').val() && data.parent().parent().child('viewers').child(newData.val()).child('session').val() === data.parent().parent().child('session').val()"
+          },
+          "b": {
+            ".validate": "newData.isString() && newData.val() !== data.parent().parent().child('owner').val() && data.parent().parent().child('viewers').child(newData.val()).child('session').val() === data.parent().parent().child('session').val()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "startedAt": {
+          ".validate": "newData.isNumber() && ((data.exists() && newData.val() === data.val()) || (newData.val() >= now - 5000 && newData.val() <= now + 5000))"
+        },
+        "endedAt": {
+          ".validate": "newData.isNumber() && ((!data.exists() && newData.val() >= now - 5000 && newData.val() <= now + 5000) || (data.exists() && newData.val() === data.val()))"
+        }
+      }
+    }
+  }
+}
