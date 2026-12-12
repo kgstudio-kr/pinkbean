@@ -1916,15 +1916,19 @@ main .member-button .skill-icon,main .member-button .death-icon{width:18px;heigh
 main .add-member{padding:6px}
 @media(max-width:540px){main .party,main .add-party{max-width:100%}}
 </style>
-<style id="pb-two-column-layout">
-main #timerGroups .group{max-width:672px;margin-left:auto;margin-right:auto}
-main #timerGroups .timer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+<style id="pb-three-column-layout">
+main #timerGroups .group{max-width:1024px;margin-left:auto;margin-right:auto}
+main #timerGroups .timer-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 main #timerGroups .timer{min-height:112px;border-radius:16px}
 main #timerGroups .timer-body{padding:12px 8px;display:flex;flex-direction:column;justify-content:center}
 main #timerGroups .timer-name{font-size:15px}
 main #timerGroups .timer-time{font-size:44px;line-height:1.15;margin-top:8px}
 main #timerGroups .start-button{width:80px;font-size:15px}
-@media(max-width:540px){main #timerGroups .timer-grid{gap:8px}main #timerGroups .timer-time{font-size:clamp(22px,6vw,36px)}main #timerGroups .start-button{width:52px;font-size:13px}main #timerGroups .timer-name{font-size:12px;padding:0}main #timerGroups .timer-tools{top:3px}}
+main #timerGroups .pb-dual{font-size:34px;gap:18px}
+main #timerGroups .pb-dual small{font-family:Arial,sans-serif;font-size:11px;font-weight:600}
+@media(max-width:900px){main #timerGroups .pb-dual{font-size:clamp(22px,3.6vw,34px);gap:10px}}
+@media(max-width:900px){main #timerGroups .timer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){main #timerGroups .timer-grid{grid-template-columns:1fr;gap:8px}main #timerGroups .timer-time{font-size:clamp(22px,6vw,36px)}main #timerGroups .start-button{width:52px;font-size:13px}main #timerGroups .timer-name{font-size:12px;padding:0}main #timerGroups .timer-tools{top:3px}}
 </style>
 </body>
 </html>
